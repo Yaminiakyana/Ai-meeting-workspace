@@ -2,6 +2,9 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import axios from "axios";
 
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api";
+
 export interface User {
   id: number;
   email: string;
@@ -43,7 +46,7 @@ export const useAuthStore = create<AuthState>()(
       },
 
       continueAsGuest: async () => {
-        const res = await axios.post("http://localhost:8000/api/auth/guest");
+        const res = await axios.post(`${API_BASE_URL}/auth/guest`);
         const { access_token, user } = res.data;
         get().setAuth(access_token, user, true);
       },
@@ -54,7 +57,7 @@ export const useAuthStore = create<AuthState>()(
         // If guest, request backend cleanup of temporary data
         if (isGuest && accessToken) {
           try {
-            await axios.delete("http://localhost:8000/api/auth/guest/cleanup", {
+            await axios.delete(`${API_BASE_URL}/auth/guest/cleanup`, {
               headers: { Authorization: `Bearer ${accessToken}` },
             });
           } catch {

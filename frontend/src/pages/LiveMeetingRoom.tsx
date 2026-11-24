@@ -813,8 +813,14 @@ export default function LiveMeetingRoom() {
   useEffect(() => {
     if (!meeting?.id) return;
 
-    const wsProtocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-    const wsUrl = `${wsProtocol}//${window.location.hostname}:8000/api/ws/meetings/${meeting.id}`;
+    const wsBase = (import.meta.env.VITE_WS_BASE_URL || "").trim();
+    let wsUrl: string;
+    if (wsBase) {
+      wsUrl = `${wsBase.replace(/\/$/, "")}/meetings/${meeting.id}`;
+    } else {
+      const wsProtocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+      wsUrl = `${wsProtocol}//${window.location.hostname}:8000/api/ws/meetings/${meeting.id}`;
+    }
     const ws = new WebSocket(wsUrl);
     signalingSocketRef.current = ws;
 

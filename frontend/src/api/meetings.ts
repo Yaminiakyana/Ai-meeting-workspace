@@ -1,4 +1,4 @@
-import { apiClient } from "./client";
+import { apiClient, API_BASE_URL } from "./client";
 import { useAuthStore } from "../store/authStore";
 
 export interface Meeting {
@@ -213,8 +213,7 @@ export async function getTranscript(
 
 export function getRecordingStreamUrl(meetingId: number, recordingId: number): string {
   const token = useAuthStore.getState().accessToken || localStorage.getItem("access_token");
-  const base = "http://localhost:8000/api";
-  return `${base}/meetings/${meetingId}/recordings/${recordingId}/stream${token ? `?token=${encodeURIComponent(token)}` : ""}`;
+  return `${API_BASE_URL}/meetings/${meetingId}/recordings/${recordingId}/stream${token ? `?token=${encodeURIComponent(token)}` : ""}`;
 }
 
 // ============================================================

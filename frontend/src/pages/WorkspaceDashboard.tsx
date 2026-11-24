@@ -13,9 +13,9 @@ import {
   Sparkles,
   Video,
 } from "lucide-react";
-import axios from "axios";
 
 import { createMeeting, getMeetings, type Meeting } from "../api/meetings";
+import { apiClient } from "../api/client";
 import { useAuthStore } from "../store/authStore";
 import { MeetingAssistantDrawer } from "../components/meetings/MeetingAssistantDrawer";
 import ThemeToggle from "../components/ThemeToggle";
@@ -30,8 +30,8 @@ export default function WorkspaceDashboard() {
   const [isAssistantOpen, setIsAssistantOpen] = useState(false);
 
   useEffect(() => {
-    axios
-      .get("http://localhost:8000/api/health")
+    apiClient
+      .get("/health")
       .then((res) => {
         setBackendStatus(res.data.message || "Connected");
       })
