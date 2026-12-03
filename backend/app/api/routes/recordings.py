@@ -1,4 +1,5 @@
 from pathlib import Path
+import os
 import re
 from uuid import uuid4
 
@@ -143,12 +144,23 @@ async def upload_recording(
     db.commit()
     db.refresh(recording)
 
-    try:
-        process_recording.delay(recording.id)
-    except Exception as exc:
-        print(f"Celery dispatch failed ({exc}); running fallback in background...")
-        if background_tasks:
-            background_tasks.add_task(process_recording, recording.id)
+    from app.core.config import settings
+
+    is_render = bool(os.getenv("RENDER"))
+    has_external_redis = bool(settings.redis_url) and not (
+        is_render and "localhost" in settings.redis_url
+    )
+
+    dispatched_to_celery = False
+    if has_external_redis:
+        try:
+            process_recording.delay(recording.id)
+            dispatched_to_celery = True
+        except Exception as exc:
+            print(f"Celery dispatch failed ({exc}); running fallback in background...")
+
+    if not dispatched_to_celery and background_tasks:
+        background_tasks.add_task(process_recording, recording.id)
 
     return recording
 

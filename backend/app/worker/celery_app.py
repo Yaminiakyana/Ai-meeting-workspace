@@ -22,6 +22,15 @@ celery_app.conf.update(
     timezone="UTC",
     enable_utc=True,
     worker_pool="solo",
+    broker_connection_retry_on_startup=False,
+    broker_transport_options={
+        "max_retries": 1,
+        "interval_start": 0,
+        "interval_step": 0.1,
+        "interval_max": 0.2,
+        "socket_connect_timeout": 1,
+        "socket_timeout": 1,
+    },
 )
 
 

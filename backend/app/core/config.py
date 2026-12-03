@@ -1,3 +1,4 @@
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -14,7 +15,7 @@ class Settings(BaseSettings):
     openai_api_key: str | None = None
     gemini_api_key: str | None = None
     hf_token: str | None = None
-    llm_provider: str = "auto"  # "auto", "gemini", "openai"
+    llm_provider: str = "auto"  # "auto", "gemini", or "openai"
     llm_model: str = "gemini-1.5-flash"
     openai_model: str = "gpt-4o-mini"
     embedding_model: str = "text-embedding-004"
@@ -23,6 +24,17 @@ class Settings(BaseSettings):
         env_file=".env",
         extra="ignore",
     )
+
+    @model_validator(mode="after")
+    def normalize_database_url(self) -> "Settings":
+        """Ensure PostgreSQL URLs from Render/Heroku work with psycopg v3."""
+        url = (self.database_url or "").strip()
+        if url.startswith("postgres://"):
+            url = "postgresql+psycopg://" + url[len("postgres://"):]
+        elif url.startswith("postgresql://"):
+            url = "postgresql+psycopg://" + url[len("postgresql://"):]
+        self.database_url = url
+        return self
 
 
 settings = Settings()

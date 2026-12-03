@@ -6,8 +6,6 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
-from pyannote.audio import Pipeline
-
 
 # ============================================================
 # PROJECT PATHS
@@ -66,7 +64,7 @@ CLUSTERING_EXPERIMENTS = [
 # PIPELINE LOADING
 # ============================================================
 
-def load_diarization_pipeline() -> Pipeline:
+def load_diarization_pipeline() -> Any:
     """
     Load Community-1 pipeline.
 
@@ -76,6 +74,7 @@ def load_diarization_pipeline() -> Pipeline:
       3. Cached token from huggingface-cli
       4. Local Hugging Face model cache fallback
     """
+    from pyannote.audio import Pipeline
     from app.core.config import settings
 
     token = os.getenv("HF_TOKEN") or getattr(settings, "hf_token", None)
@@ -118,7 +117,7 @@ def load_diarization_pipeline() -> Pipeline:
 # ============================================================
 
 def configure_clustering(
-    pipeline: Pipeline,
+    pipeline: Any,
     threshold: float,
     Fa: float,
     Fb: float,

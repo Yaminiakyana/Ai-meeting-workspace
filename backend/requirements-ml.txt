@@ -1,0 +1,6 @@
+-r requirements.txt
+openai-whisper
+pyannote-audio
+torch
+torchaudio
+soundfile

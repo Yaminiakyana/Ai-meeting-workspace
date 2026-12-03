@@ -3,7 +3,6 @@ import json
 import subprocess
 import traceback
 
-import whisper
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -108,6 +107,10 @@ def get_whisper_model():
     global _whisper_model
 
     if _whisper_model is None:
+        try:
+            import whisper
+        except ImportError:
+            return None
 
         print("=" * 70)
         print(
@@ -209,12 +212,16 @@ def prepare_processing_audio(audio_path: Path, processed_dir: Path) -> Path:
         "-vn", "-acodec", "pcm_s16le", "-ar", "16000", "-ac", "1",
         str(converted_wav)
     ]
-    res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    if res.returncode == 0 and converted_wav.is_file() and converted_wav.stat().st_size > 0:
-        print(f"Audio extraction successful: {converted_wav}")
-        return converted_wav
-    else:
-        print(f"FFmpeg conversion notice: {res.stderr.decode('utf-8', errors='ignore')[:150]}")
+    try:
+        res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        if res.returncode == 0 and converted_wav.is_file() and converted_wav.stat().st_size > 0:
+            print(f"Audio extraction successful: {converted_wav}")
+            return converted_wav
+        else:
+            print(f"FFmpeg conversion notice: {res.stderr.decode('utf-8', errors='ignore')[:150]}")
+            return audio_path
+    except FileNotFoundError:
+        print("FFmpeg binary not installed; skipping 16kHz conversion.")
         return audio_path
 
 
@@ -293,15 +300,30 @@ def transcribe_with_whisper(
     print("=" * 70)
 
     model = get_whisper_model()
+    if model is None:
+        print("Whisper package not installed in lightweight mode; skipping offline Whisper transcription.")
+        return {
+            "words": [],
+            "segments": [],
+            "language": "en",
+        }
 
-    result = model.transcribe(
-        str(audio_path),
-        language="en",
-        task="transcribe",
-        fp16=False,
-        verbose=True,
-        word_timestamps=True,
-    )
+    try:
+        result = model.transcribe(
+            str(audio_path),
+            language="en",
+            task="transcribe",
+            fp16=False,
+            verbose=True,
+            word_timestamps=True,
+        )
+    except FileNotFoundError:
+        print("FFmpeg binary not available for Whisper decode; falling back to existing live transcripts.")
+        return {
+            "words": [],
+            "segments": [],
+            "language": "en",
+        }
 
     words = []
     segments = []
@@ -612,6 +634,10 @@ def process_recording(self, recording_id: int = None):
 
             if existing_transcripts:
                 print(f"Preserving {len(existing_transcripts)} live transcripts.")
+                for lt in existing_transcripts:
+                    if lt.recording_id is None:
+                        lt.recording_id = recording.id
+                db.commit()
             else:
                 # Add a placeholder notice segment so the user sees the audio was processed
                 placeholder = Transcript(
