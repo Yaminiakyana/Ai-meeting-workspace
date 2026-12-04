@@ -38,6 +38,8 @@ Users can also query their entire meeting history with a **Conversational RAG Me
 
 ## ⚡ Architecture Pipeline
 
+![AI Meeting Workspace architecture showing live meetings, recording analysis, and transcript search](docs/architecture.png)
+
 ```text
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │                                LIVE COLLABORATION STAGE                                │
