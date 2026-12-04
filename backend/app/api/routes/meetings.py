@@ -1,11 +1,15 @@
+import base64
+import hmac
+import time
 from datetime import datetime
 from typing import Any
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from pydantic import BaseModel
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_accessible_meeting
+from app.core.config import settings
 from app.core.security import get_current_user
 from app.db.database import get_db
 from app.models.meeting import Meeting
@@ -153,6 +157,34 @@ def join_meeting(
             db.commit()
 
     return meeting
+
+class TurnServer(BaseModel):
+    urls: list[str]
+    username: str
+    credential: str
+
+
+@router.get("/{meeting_id}/ice-servers", response_model=list[TurnServer])
+def get_meeting_ice_servers(
+    meeting_id: int,
+    response: Response,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    get_accessible_meeting(db, meeting_id, current_user.id)
+    response.headers["Cache-Control"] = "no-store"
+    urls = [url.strip() for url in settings.turn_urls.split(",") if url.strip()]
+    secret = settings.turn_shared_secret.get_secret_value() if settings.turn_shared_secret else ""
+    if not urls or not secret:
+        return []
+
+    # coturn's TURN REST API uses an expiry timestamp and a base64-encoded HMAC-SHA1.
+    username = f"{int(time.time()) + 24 * 60 * 60}:{current_user.id}"
+    credential = base64.b64encode(
+        hmac.digest(secret.encode(), username.encode(), "sha1")
+    ).decode()
+    return [TurnServer(urls=urls, username=username, credential=credential)]
+
 
 @router.patch(
     "/{meeting_id}",

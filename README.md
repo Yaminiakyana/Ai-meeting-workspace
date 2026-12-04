@@ -346,6 +346,23 @@ Open your browser and navigate to **`http://localhost:5173`**.
 
 ---
 
+## Production live meetings
+
+Set `VITE_API_BASE_URL` on Vercel to the Render backend URL including `/api`. The browser derives the secure WebSocket URL from it. Set `VITE_WS_BASE_URL` only if signaling is hosted at a different URL.
+
+Deploy a public coturn relay with TURN REST authentication (`use-auth-secret` and `static-auth-secret`). Set the following variables on the Render API service:
+
+| Variable | Value |
+| :--- | :--- |
+| `TURN_URLS` | Comma-separated public relay URLs, for example `turn:relay.example.com:3478?transport=udp,turns:relay.example.com:443?transport=tcp`. Use the actual ports your relay listens on. TLS on TCP 443 helps on networks that block UDP. |
+| `TURN_SHARED_SECRET` | The relay's `static-auth-secret`. Keep this value on Render and the relay. |
+
+The API issues expiring TURN credentials to the host and joined participants. With no relay configured, calls use STUN and direct media only. After deploying the backend and frontend, test an invite between two devices on separate networks, such as Wi-Fi and mobile data. On a restrictive network, use the browser's WebRTC diagnostics to confirm a selected relay candidate and increasing inbound audio and video traffic.
+
+Signup creates and signs in the user in one request. The sign-in page starts waking the API while the user fills in the form. Render's free web service can still take about a minute to start after 15 minutes of inactivity.
+
+---
+
 ## 🧪 Testing the Application Flows
 
 ### Flow A: Live Meeting Room (Google Meet Style)
@@ -376,6 +393,7 @@ Open your browser and navigate to **`http://localhost:5173`**.
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
 | `POST` | `/api/auth/register` | Register a new permanent user account |
+| `POST` | `/api/auth/register/session` | Register and sign in to a new permanent account |
 | `POST` | `/api/auth/login` | Authenticate and obtain JWT access token |
 | `POST` | `/api/auth/guest` | Launch an ephemeral guest session |
 | `DELETE` | `/api/auth/guest/cleanup` | Wipe guest meetings, recordings, and files |

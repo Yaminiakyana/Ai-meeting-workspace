@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -49,38 +49,27 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [guestLoading, setGuestLoading] = useState(false);
 
+  useEffect(() => {
+    const controller = new AbortController();
+    // Wake an idle API while the visitor fills in the form.
+    void apiClient.get("/health", { signal: controller.signal }).catch(() => {});
+    return () => controller.abort();
+  }, []);
+
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     setLoading(true);
 
     try {
-      if (mode === "register") {
-        // Register new permanent account
-        await apiClient.post("/auth/register", {
-          email,
-          password,
-          full_name: fullName.trim() || undefined,
-        });
-
-        // Automatically log in after registration
-        const loginResponse = await apiClient.post<LoginResponse>("/auth/login", {
-          email,
-          password,
-        });
-
-        const { access_token, user } = loginResponse.data;
-        setAuth(access_token, user, false);
-      } else {
-        // Sign in to existing account
-        const loginResponse = await apiClient.post<LoginResponse>("/auth/login", {
-          email,
-          password,
-        });
-
-        const { access_token, user } = loginResponse.data;
-        setAuth(access_token, user, false);
-      }
+      const credentials = { email, password };
+      const { data } = mode === "register"
+        ? await apiClient.post<LoginResponse>("/auth/register/session", {
+            ...credentials,
+            full_name: fullName.trim() || undefined,
+          })
+        : await apiClient.post<LoginResponse>("/auth/login", credentials);
+      setAuth(data.access_token, data.user, false);
 
       navigate(targetPath, { replace: true });
     } catch (err: any) {

@@ -24,14 +24,18 @@ class ConnectionManager:
         user_name: str,
         websocket: WebSocket,
     ):
-        if meeting_id not in self.rooms:
-            self.rooms[meeting_id] = []
-
-        # List existing peers in this room
+        room = self.rooms.setdefault(meeting_id, [])
+        existing_peers = room.copy()
         existing_users = [
             {"peerId": p["peer_id"], "userName": p["user_name"]}
-            for p in self.rooms[meeting_id]
+            for p in existing_peers
         ]
+        # Register before sending the roster so replies can reach the new peer.
+        room.append({
+            "peer_id": peer_id,
+            "user_name": user_name,
+            "websocket": websocket,
+        })
 
         # Send existing users list to the new peer
         await websocket.send_text(
@@ -42,7 +46,7 @@ class ConnectionManager:
         )
 
         # Notify existing participants about the new user
-        for p in self.rooms[meeting_id]:
+        for p in existing_peers:
             try:
                 await p["websocket"].send_text(
                     json.dumps({
@@ -54,11 +58,6 @@ class ConnectionManager:
             except Exception:
                 pass
 
-        self.rooms[meeting_id].append({
-            "peer_id": peer_id,
-            "user_name": user_name,
-            "websocket": websocket,
-        })
         logger.info(f"Peer {peer_id} ({user_name}) joined room {meeting_id}. Total: {len(self.rooms[meeting_id])}")
 
     def disconnect(self, meeting_id: int, peer_id: str):

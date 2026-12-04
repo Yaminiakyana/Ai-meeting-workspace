@@ -3,6 +3,7 @@ from uuid import uuid4
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, EmailStr
 from sqlalchemy import delete, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.security import (
@@ -54,42 +55,46 @@ class LoginResponse(BaseModel):
     user: UserResponse
 
 
+def create_registered_user(request: RegisterRequest, db: Session) -> UserResponse:
+    user = User(
+        email=request.email,
+        full_name=request.full_name,
+        password_hash=hash_password(request.password),
+    )
+    db.add(user)
+    try:
+        db.flush()
+        created_user = UserResponse.model_validate(user)
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        if db.scalar(select(User.id).where(User.email == request.email)) is not None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="A user with this email already exists",
+            ) from None
+        raise
+
+    return created_user
+
+
 @router.post(
     "/register",
     response_model=UserResponse,
     status_code=status.HTTP_201_CREATED,
 )
-def register(
-    request: RegisterRequest,
-    db: Session = Depends(get_db),
-):
-    existing_user = db.scalar(
-        select(User).where(User.email == request.email)
-    )
+def register(request: RegisterRequest, db: Session = Depends(get_db)):
+    return create_registered_user(request, db)
 
-    if existing_user:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="A user with this email already exists",
-        )
 
-    user = User(
-        email=request.email,
-        full_name=request.full_name,
-    )
-
-    user.password_hash = hash_password(request.password)
-
-    db.add(user)
-    db.commit()
-    db.refresh(user)
-
-    return UserResponse(
-        id=user.id,
-        email=user.email,
-        full_name=user.full_name,
-        is_guest=False,
-    )
+@router.post(
+    "/register/session",
+    response_model=LoginResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def register_and_sign_in(request: RegisterRequest, db: Session = Depends(get_db)):
+    user = create_registered_user(request, db)
+    return LoginResponse(access_token=create_access_token(user_id=user.id), user=user)
 
 
 @router.post("/login", response_model=LoginResponse)
