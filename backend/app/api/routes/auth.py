@@ -55,6 +55,10 @@ class LoginResponse(BaseModel):
     user: UserResponse
 
 
+def is_guest_user(user: User) -> bool:
+    return user.email.startswith("guest_") and user.email.endswith("@guest.local")
+
+
 def create_registered_user(request: RegisterRequest, db: Session) -> UserResponse:
     user = User(
         email=request.email,
@@ -106,7 +110,7 @@ def login(
         select(User).where(User.email == request.email)
     )
 
-    if not user or not verify_password(
+    if not user or is_guest_user(user) or not verify_password(
         request.password,
         user.password_hash,
     ):
@@ -122,8 +126,6 @@ def login(
         user_id=user.id,
     )
 
-    is_guest = user.email.startswith("guest_") and user.email.endswith("@guest.local")
-
     return LoginResponse(
         access_token=access_token,
         token_type="bearer",
@@ -131,7 +133,6 @@ def login(
             id=user.id,
             email=user.email,
             full_name=user.full_name,
-            is_guest=is_guest,
         ),
     )
 
@@ -144,33 +145,27 @@ def guest_login(
     Create an ephemeral guest session.
     Guest data is marked temporary and vanishes when user logs out or session is closed.
     """
-    guest_uuid = uuid4().hex[:8]
-    guest_email = f"guest_{guest_uuid}@guest.local"
-
+    guest_uuid = uuid4().hex
     user = User(
-        email=guest_email,
+        email=f"guest_{guest_uuid}@guest.local",
         full_name=f"Guest Explorer #{guest_uuid[:4].upper()}",
-        password_hash=hash_password(uuid4().hex),
+        # The schema requires a value, but guest sessions authenticate with a token.
+        password_hash="",
     )
 
     db.add(user)
-    db.commit()
-    db.refresh(user)
-
-    access_token = create_access_token(
-        user_id=user.id,
-        expires_minutes=60 * 24,
+    db.flush()
+    guest = UserResponse(
+        id=user.id,
+        email=user.email,
+        full_name=user.full_name,
+        is_guest=True,
     )
+    db.commit()
 
     return LoginResponse(
-        access_token=access_token,
-        token_type="bearer",
-        user=UserResponse(
-            id=user.id,
-            email=user.email,
-            full_name=user.full_name,
-            is_guest=True,
-        ),
+        access_token=create_access_token(user_id=guest.id, expires_minutes=60 * 24),
+        user=guest,
     )
 
 
@@ -183,7 +178,7 @@ def cleanup_guest_session(
     Completely delete guest user and all temporary meetings, transcripts,
     summaries, action items, and decisions when a guest session ends.
     """
-    if not (current_user.email.startswith("guest_") and current_user.email.endswith("@guest.local")):
+    if not is_guest_user(current_user):
         # Only guest users can be wiped by this endpoint
         return None
 
@@ -198,10 +193,9 @@ def cleanup_guest_session(
 def get_me(
     current_user: User = Depends(get_current_user),
 ):
-    is_guest = current_user.email.startswith("guest_") and current_user.email.endswith("@guest.local")
     return UserResponse(
         id=current_user.id,
         email=current_user.email,
         full_name=current_user.full_name,
-        is_guest=is_guest,
+        is_guest=is_guest_user(current_user),
     )

@@ -2017,11 +2017,11 @@ export default function LiveMeetingRoom() {
       )}
 
       {/* Top Header Bar */}
-      <header className="flex h-14 shrink-0 items-center justify-between border-b border-slate-800/80 bg-slate-900/90 px-5 backdrop-blur-sm">
+      <header className="relative z-40 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 text-slate-900 sm:px-5 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100">
         <div className="flex items-center gap-3">
           <button
             onClick={() => navigate("/meetings")}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-800 hover:text-white cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-600 transition hover:bg-slate-100 hover:text-slate-950 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white cursor-pointer"
             title="Back to Meetings"
           >
             <ArrowLeft className="h-4 w-4" />
@@ -2037,24 +2037,24 @@ export default function LiveMeetingRoom() {
                   onChange={(e) => setTitleDraft(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && handleSaveTitle()}
                   autoFocus
-                  className="rounded-lg border border-indigo-500 bg-slate-800 px-2 py-0.5 text-sm font-bold text-white focus:outline-hidden"
+                  className="rounded-lg border border-indigo-500 bg-white px-2 py-0.5 text-sm font-bold text-slate-900 dark:bg-slate-800 dark:text-white focus:outline-hidden"
                 />
                 <button
                   onClick={handleSaveTitle}
-                  className="rounded p-1 text-emerald-400 hover:bg-slate-800 cursor-pointer"
+                  className="rounded p-1 text-emerald-700 hover:bg-slate-100 dark:text-emerald-400 dark:hover:bg-slate-800 cursor-pointer"
                 >
                   <Check className="h-3.5 w-3.5" />
                 </button>
               </div>
             ) : (
               <div className="flex items-center gap-1.5 group">
-                <h1 className="text-sm font-bold text-white sm:text-base leading-none">
+                <h1 className="text-sm font-bold sm:text-base leading-none">
                   {meeting?.title || "Live Meeting Room"}
                 </h1>
                 {meeting && (
                   <button
                     onClick={() => setIsEditingTitle(true)}
-                    className="opacity-0 group-hover:opacity-100 transition p-1 text-slate-400 hover:text-white cursor-pointer"
+                    className="opacity-0 group-hover:opacity-100 transition p-1 text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white cursor-pointer"
                     title="Rename meeting"
                   >
                     <Edit2 className="h-3 w-3" />
@@ -2064,18 +2064,18 @@ export default function LiveMeetingRoom() {
             )}
 
             <div className="mt-1 flex items-center gap-2">
-              <span className="flex items-center gap-1.5 text-[11px] font-medium text-emerald-400">
+              <span className="flex items-center gap-1.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
                 <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
                 Live ({totalParticipants} {totalParticipants === 1 ? "person" : "people"})
               </span>
               <span className="text-slate-600">•</span>
-              <span className="text-[11px] font-mono text-slate-400">
+              <span className="text-[11px] font-mono text-slate-600 dark:text-slate-400">
                 {formatTimer(recordingSeconds)}
               </span>
               {speechActive && (
                 <>
                   <span className="text-slate-600">•</span>
-                  <span className="text-[10px] text-emerald-400/90 font-medium">Captions active</span>
+                  <span className="text-[10px] font-medium text-emerald-700 dark:text-emerald-400">Captions active</span>
                 </>
               )}
             </div>
@@ -2084,12 +2084,12 @@ export default function LiveMeetingRoom() {
 
         {/* Center: Recording Status Badge */}
         {isHost ? (
-          <div className="hidden sm:flex items-center gap-2 rounded-full border border-red-500/30 bg-red-500/10 px-3 py-1 text-xs font-semibold text-red-400">
+          <div className="hidden sm:flex items-center gap-2 rounded-full border border-red-500/30 bg-red-500/10 px-3 py-1 text-xs font-semibold text-red-700 dark:text-red-400">
             <span className={`h-2 w-2 rounded-full ${isRecording ? "bg-red-500 animate-ping" : "bg-slate-500"}`} />
             {isRecording ? "REC LIVE • Recording whole meeting" : "Preparing Master Recording..."}
           </div>
         ) : (
-          <div className="hidden sm:flex items-center gap-2 rounded-full border border-slate-700 bg-slate-800/80 px-3 py-1 text-xs font-semibold text-slate-300">
+          <div className="hidden sm:flex items-center gap-2 rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
             <span className="h-2 w-2 rounded-full bg-emerald-400" />
             <span>Participant • Connected</span>
           </div>
@@ -2099,7 +2099,7 @@ export default function LiveMeetingRoom() {
         <div className="flex items-center gap-2">
           <button
             onClick={copyMeetingLink}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/70 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-700 hover:text-white cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
             title="Copy Meeting Invite Link"
           >
             {copiedLink ? (
@@ -2119,8 +2119,8 @@ export default function LiveMeetingRoom() {
             onClick={() => setIsSidebarOpen(!isSidebarOpen)}
             className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
               isSidebarOpen
-                ? "border-emerald-500/50 bg-emerald-600/20 text-emerald-300"
-                : "border-slate-700 bg-slate-800/70 text-slate-300 hover:bg-slate-700"
+                ? "border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-400/30 dark:bg-indigo-400/12 dark:text-indigo-300"
+                : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300 dark:hover:bg-slate-800"
             }`}
           >
             <Sparkles className="h-3.5 w-3.5" />
@@ -2316,16 +2316,16 @@ export default function LiveMeetingRoom() {
 
         {/* Right: Expandable AI Intelligence & Live Transcript Drawer */}
         {isSidebarOpen && (
-          <aside className="w-80 sm:w-96 shrink-0 border-l border-slate-800 bg-slate-900/95 flex flex-col justify-between">
+          <aside className="w-80 sm:w-96 shrink-0 border-l border-slate-200 bg-white text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 flex flex-col justify-between">
             {/* Tab Headers */}
-            <div className="border-b border-slate-800 p-2">
-              <div className="grid grid-cols-4 gap-1 rounded-xl bg-slate-950 p-1">
+            <div className="border-b border-slate-200 p-2 dark:border-slate-800">
+              <div className="grid grid-cols-4 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-950">
                 <button
                   onClick={() => setActiveTab("transcript")}
                   className={`rounded-lg py-1.5 text-[11px] font-bold transition cursor-pointer ${
                     activeTab === "transcript"
-                      ? "bg-emerald-600 text-white shadow-xs"
-                      : "text-slate-400 hover:text-white"
+                      ? "bg-indigo-600 text-white shadow-xs"
+                      : "text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
                   }`}
                 >
                   Captions
@@ -2334,8 +2334,8 @@ export default function LiveMeetingRoom() {
                   onClick={() => setActiveTab("actions")}
                   className={`rounded-lg py-1.5 text-[11px] font-bold transition cursor-pointer relative ${
                     activeTab === "actions"
-                      ? "bg-emerald-600 text-white shadow-xs"
-                      : "text-slate-400 hover:text-white"
+                      ? "bg-indigo-600 text-white shadow-xs"
+                      : "text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
                   }`}
                 >
                   Actions
@@ -2349,8 +2349,8 @@ export default function LiveMeetingRoom() {
                   onClick={() => setActiveTab("decisions")}
                   className={`rounded-lg py-1.5 text-[11px] font-bold transition cursor-pointer relative ${
                     activeTab === "decisions"
-                      ? "bg-emerald-600 text-white shadow-xs"
-                      : "text-slate-400 hover:text-white"
+                      ? "bg-indigo-600 text-white shadow-xs"
+                      : "text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
                   }`}
                 >
                   Decisions
@@ -2364,8 +2364,8 @@ export default function LiveMeetingRoom() {
                   onClick={() => setActiveTab("notes")}
                   className={`rounded-lg py-1.5 text-[11px] font-bold transition cursor-pointer ${
                     activeTab === "notes"
-                      ? "bg-emerald-600 text-white shadow-xs"
-                      : "text-slate-400 hover:text-white"
+                      ? "bg-indigo-600 text-white shadow-xs"
+                      : "text-slate-600 hover:text-slate-950 dark:text-slate-400 dark:hover:text-white"
                   }`}
                 >
                   Notes
@@ -2379,7 +2379,7 @@ export default function LiveMeetingRoom() {
               {activeTab === "transcript" && (
                 <div className="space-y-3">
                   <div className="flex items-center justify-between pb-1">
-                    <span className="text-xs font-semibold text-slate-400">Live Speech Feed</span>
+                    <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">Live Speech Feed</span>
                     <span className="flex items-center gap-1 text-[10px] text-emerald-400 font-medium">
                       <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-ping" />
                       Listening in background
@@ -2406,7 +2406,7 @@ export default function LiveMeetingRoom() {
                   {segments.length === 0 && !interimText && (
                     <div className="flex flex-col items-center justify-center py-12 text-center text-slate-500">
                       <Subtitles className="h-8 w-8 text-slate-600 mb-2" />
-                      <p className="text-xs font-semibold text-slate-400">Speak into your microphone</p>
+                      <p className="text-xs font-semibold text-slate-600 dark:text-slate-400">Speak into your microphone</p>
                       <p className="mt-1 text-[11px] text-slate-500 leading-relaxed max-w-xs">
                         Speech will appear live with timestamps and speaker tags, and will be saved automatically when the meeting ends.
                       </p>
@@ -2416,13 +2416,13 @@ export default function LiveMeetingRoom() {
                   {segments.map((seg) => (
                     <div
                       key={seg.id}
-                      className="rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-xs shadow-xs"
+                      className="rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/60 p-3 text-xs shadow-xs"
                     >
-                      <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+                      <div className="flex items-center justify-between text-[11px] text-slate-600 mb-1 dark:text-slate-400">
                         <span className="font-bold text-emerald-400">{seg.speaker}</span>
                         <span className="font-mono text-[10px] text-slate-500">{seg.timestamp}</span>
                       </div>
-                      <p className="text-slate-200 leading-relaxed">{seg.text}</p>
+                      <p className="text-slate-800 leading-relaxed dark:text-slate-200">{seg.text}</p>
                     </div>
                   ))}
 
@@ -2442,11 +2442,11 @@ export default function LiveMeetingRoom() {
               {activeTab === "actions" && (
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-400">Live Action Items</span>
+                    <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">Live Action Items</span>
                     <button
                       onClick={triggerInsightsAnalysis}
                       disabled={isAnalyzingInsights}
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400 hover:text-emerald-300 disabled:opacity-50 cursor-pointer"
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-700 hover:text-indigo-800 dark:text-indigo-300 dark:hover:text-indigo-200 disabled:opacity-50 cursor-pointer"
                     >
                       <RefreshCw className={`h-3 w-3 ${isAnalyzingInsights ? "animate-spin" : ""}`} />
                       Refresh
@@ -2465,7 +2465,7 @@ export default function LiveMeetingRoom() {
                     actionItems.map((item, idx) => (
                       <div
                         key={idx}
-                        className="rounded-xl border border-slate-800 bg-slate-950/80 p-3 text-xs shadow-xs"
+                        className="rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/80 p-3 text-xs shadow-xs"
                       >
                         <div className="flex items-center justify-between gap-2 mb-1.5">
                           <span
@@ -2473,17 +2473,17 @@ export default function LiveMeetingRoom() {
                               item.priority === "high"
                                 ? "bg-red-500/20 text-red-400"
                                 : item.priority === "low"
-                                ? "bg-slate-700 text-slate-300"
+                                ? "bg-slate-700 text-slate-700 dark:text-slate-300"
                                 : "bg-amber-500/20 text-amber-400"
                             }`}
                           >
                             {item.priority}
                           </span>
-                          <span className="text-[11px] text-slate-400">
-                            Assignee: <strong className="text-slate-200">{item.assignee_name || "Unassigned"}</strong>
+                          <span className="text-[11px] text-slate-600 dark:text-slate-400">
+                            Assignee: <strong className="text-slate-800 dark:text-slate-200">{item.assignee_name || "Unassigned"}</strong>
                           </span>
                         </div>
-                        <p className="text-slate-200">{item.description}</p>
+                        <p className="text-slate-800 dark:text-slate-200">{item.description}</p>
                       </div>
                     ))
                   )}
@@ -2494,11 +2494,11 @@ export default function LiveMeetingRoom() {
               {activeTab === "decisions" && (
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-400">Live Decisions & Consensus</span>
+                    <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">Live Decisions & Consensus</span>
                     <button
                       onClick={triggerInsightsAnalysis}
                       disabled={isAnalyzingInsights}
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400 hover:text-emerald-300 disabled:opacity-50 cursor-pointer"
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-700 hover:text-indigo-800 dark:text-indigo-300 dark:hover:text-indigo-200 disabled:opacity-50 cursor-pointer"
                     >
                       <RefreshCw className={`h-3 w-3 ${isAnalyzingInsights ? "animate-spin" : ""}`} />
                       Refresh
@@ -2517,12 +2517,12 @@ export default function LiveMeetingRoom() {
                     decisions.map((dec, idx) => (
                       <div
                         key={idx}
-                        className="rounded-xl border border-purple-900/30 bg-purple-950/20 p-3 text-xs shadow-xs"
+                        className="rounded-xl border border-purple-200 bg-purple-50 dark:border-purple-900/30 dark:bg-purple-950/20 p-3 text-xs shadow-xs"
                       >
-                        <span className="rounded-md bg-purple-500/20 px-1.5 py-0.5 text-[10px] font-bold text-purple-300 uppercase">
+                        <span className="rounded-md bg-purple-500/20 px-1.5 py-0.5 text-[10px] font-bold text-purple-800 uppercase dark:text-purple-300">
                           {dec.decision_type || "Decision"}
                         </span>
-                        <p className="mt-2 text-slate-200">{dec.description}</p>
+                        <p className="mt-2 text-slate-800 dark:text-slate-200">{dec.description}</p>
                       </div>
                     ))
                   )}
@@ -2532,12 +2532,12 @@ export default function LiveMeetingRoom() {
               {/* Tab 4: Meeting Notes */}
               {activeTab === "notes" && (
                 <div className="h-full flex flex-col">
-                  <span className="text-xs font-semibold text-slate-400 mb-2">Scratchpad Notes</span>
+                  <span className="text-xs font-semibold text-slate-600 mb-2 dark:text-slate-400">Scratchpad Notes</span>
                   <textarea
                     value={meetingNotes}
                     onChange={(e) => setMeetingNotes(e.target.value)}
                     placeholder="Type in-meeting observations, ideas, or agenda items here..."
-                    className="flex-1 w-full rounded-xl border border-slate-800 bg-slate-950 p-3 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-hidden resize-none"
+                    className="flex-1 w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-900 dark:border-slate-800 dark:bg-slate-950 dark:text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-hidden resize-none"
                   />
                 </div>
               )}
@@ -2546,19 +2546,19 @@ export default function LiveMeetingRoom() {
             {/* Bottom Input for adding a manual speech point */}
             <form
               onSubmit={handleAddManualSegment}
-              className="border-t border-slate-800 p-3 bg-slate-950/80 flex items-center gap-2"
+              className="border-t border-slate-200 p-3 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/80 flex items-center gap-2"
             >
               <input
                 type="text"
                 value={manualInput}
                 onChange={(e) => setManualInput(e.target.value)}
                 placeholder="Say or type something..."
-                className="flex-1 rounded-xl border border-slate-800 bg-slate-900 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-hidden"
+                className="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-hidden"
               />
               <button
                 type="submit"
                 disabled={!manualInput.trim()}
-                className="rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
+                className="rounded-xl bg-indigo-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-50 cursor-pointer"
               >
                 Send
               </button>
@@ -2568,12 +2568,12 @@ export default function LiveMeetingRoom() {
       </div>
 
       {/* Bottom Meeting Controls Bar (Google Meet Style) */}
-      <footer className="flex h-20 shrink-0 items-center justify-between border-t border-slate-800/80 bg-slate-900 px-6 backdrop-blur-md">
+      <footer className="flex h-20 shrink-0 items-center justify-between border-t border-slate-200 bg-white px-3 text-slate-900 sm:px-6 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100">
         {/* Left: Meeting Details & Info */}
         <div className="hidden md:flex items-center gap-3">
           <div className="text-left">
-            <div className="text-xs font-bold text-white">{meeting?.title || "Live Session"}</div>
-            <div className="text-[11px] text-slate-400 font-mono">
+            <div className="text-xs font-bold">{meeting?.title || "Live Session"}</div>
+            <div className="text-[11px] font-mono text-slate-600 dark:text-slate-400">
               Room Code: meet-{meeting?.id || "..."} • {formatTimer(recordingSeconds)}
             </div>
           </div>

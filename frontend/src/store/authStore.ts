@@ -46,8 +46,12 @@ export const useAuthStore = create<AuthState>()(
       },
 
       continueAsGuest: async () => {
-        const res = await axios.post(`${API_BASE_URL}/auth/guest`);
-        const { access_token, user } = res.data;
+        const { data } = await axios.post<{ access_token: string; user: User }>(
+          `${API_BASE_URL}/auth/guest`,
+          undefined,
+          { timeout: 90_000 },
+        );
+        const { access_token, user } = data;
         get().setAuth(access_token, user, true);
       },
 

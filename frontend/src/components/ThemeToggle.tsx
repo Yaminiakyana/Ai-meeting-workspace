@@ -1,107 +1,110 @@
-import { useState, useRef, useEffect } from "react";
-import { Sun, Moon, Palette, Check } from "lucide-react";
-import { useThemeStore, type ColorTheme } from "../store/themeStore";
+import { useEffect, useId, useRef, useState } from "react";
+import { Check, ChevronDown, Moon, Palette, Sun } from "lucide-react";
+import { COLOR_THEMES, useThemeStore, type ColorTheme, type ThemeMode } from "../store/themeStore";
 
-interface ThemeToggleProps {
-  className?: string;
-  showLabel?: boolean;
-}
+const MODES = [
+  { id: "light", label: "Light", icon: Sun },
+  { id: "dark", label: "Dark", icon: Moon },
+] satisfies { id: ThemeMode; label: string; icon: typeof Sun }[];
 
-const COLOR_OPTIONS: { id: ColorTheme; label: string; dot: string }[] = [
-  { id: "emerald", label: "Cyber Emerald", dot: "bg-emerald-500" },
-  { id: "violet", label: "Electric Violet", dot: "bg-violet-500" },
-  { id: "ocean", label: "Ocean Teal", dot: "bg-teal-500" },
-  { id: "indigo", label: "Classic Indigo", dot: "bg-indigo-500" },
-  { id: "rose", label: "Sunset Rose", dot: "bg-rose-500" },
-];
-
-export default function ThemeToggle({ className = "", showLabel = false }: ThemeToggleProps) {
-  const { theme, toggleTheme, colorTheme, setColorTheme } = useThemeStore();
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement | null>(null);
-
-  const isDark = theme === "dark";
+export default function ThemeToggle() {
+  const { theme, setTheme, colorTheme, setColorTheme } = useThemeStore();
+  const [isOpen, setIsOpen] = useState(false);
+  const panelId = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const modeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setIsMenuOpen(false);
+    if (!isOpen) return;
+    modeRef.current?.focus();
+
+    function closeOnOutsideClick(event: PointerEvent) {
+      if (event.target instanceof Node && !rootRef.current?.contains(event.target)) {
+        setIsOpen(false);
       }
     }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      setIsOpen(false);
+      triggerRef.current?.focus();
+    }
+
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [isOpen]);
 
   return (
-    <div ref={menuRef} className={`relative inline-flex items-center gap-1 ${className}`}>
-      {/* Light / Dark Mode Toggle */}
+    <div ref={rootRef} className="relative inline-flex shrink-0">
       <button
+        ref={triggerRef}
         type="button"
-        onClick={toggleTheme}
-        aria-label={`Switch to ${isDark ? "light" : "dark"} mode`}
-        title={`Switch to ${isDark ? "light" : "dark"} mode`}
-        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-all duration-200 cursor-pointer ${
-          isDark
-            ? "bg-slate-800 border-slate-700 text-amber-400 hover:bg-slate-700 hover:text-amber-300"
-            : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-slate-900 shadow-xs"
-        }`}
+        aria-label="Appearance"
+        aria-expanded={isOpen}
+        aria-controls={isOpen ? panelId : undefined}
+        onClick={() => setIsOpen(!isOpen)}
+        className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 hover:border-indigo-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
       >
-        {isDark ? (
-          <Sun className="w-3.5 h-3.5 transition-transform hover:rotate-45" />
-        ) : (
-          <Moon className="w-3.5 h-3.5 transition-transform hover:-rotate-12" />
-        )}
-        {showLabel && <span>{isDark ? "Light" : "Dark"}</span>}
+        <Palette aria-hidden="true" className="size-4 text-indigo-600 dark:text-indigo-400" />
+        <span className="hidden lg:inline">Appearance</span>
+        <ChevronDown aria-hidden="true" className="hidden size-3 lg:block" />
       </button>
 
-      {/* Color Palette Menu Button */}
-      <button
-        type="button"
-        onClick={() => setIsMenuOpen(!isMenuOpen)}
-        title="Customize Project Color Theme"
-        className={`inline-flex items-center gap-1 px-2 py-1.5 rounded-lg border text-xs font-semibold transition-all duration-200 cursor-pointer ${
-          isDark
-            ? "bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700 hover:text-white"
-            : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-slate-900 shadow-xs"
-        }`}
-      >
-        <Palette className="w-3.5 h-3.5 text-indigo-400" />
-        <span
-          className={`h-2 w-2 rounded-full ${
-            COLOR_OPTIONS.find((c) => c.id === colorTheme)?.dot || "bg-emerald-500"
-          }`}
-        />
-      </button>
+      {isOpen && (
+        <section
+          id={panelId}
+          aria-label="Appearance settings"
+          className="fixed inset-x-4 top-16 z-50 max-h-[calc(100dvh-5rem)] overflow-auto rounded-2xl border border-slate-200 bg-white p-3 text-slate-900 shadow-xl shadow-slate-950/15 sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-72 sm:max-h-[min(65dvh,25rem)] dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
+        >
+          <fieldset>
+            <legend className="mb-2 px-1 text-xs font-semibold">Mode</legend>
+            <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-950">
+              {MODES.map(({ id, label, icon: Icon }) => (
+                  <button
+                    key={id}
+                    ref={theme === id ? modeRef : undefined}
+                    type="button"
+                    aria-pressed={theme === id}
+                    onClick={() => setTheme(id)}
+                    className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-semibold text-slate-600 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-indigo-500 aria-pressed:bg-white aria-pressed:text-indigo-700 aria-pressed:shadow-xs dark:text-slate-300 dark:hover:text-white dark:aria-pressed:bg-slate-800 dark:aria-pressed:text-indigo-300"
+                  >
+                    <Icon aria-hidden="true" className="size-3.5" />
+                    {label}
+                  </button>
+                ))}
+            </div>
+          </fieldset>
 
-      {/* Dropdown Menu for Selecting Color Theme */}
-      {isMenuOpen && (
-        <div className="absolute right-0 top-full mt-2 z-50 w-44 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-slate-800 dark:bg-slate-900 animate-in fade-in zoom-in-95 duration-100">
-          <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-            Accent Theme
-          </div>
-          <div className="space-y-0.5 mt-1">
-            {COLOR_OPTIONS.map((opt) => (
+          <fieldset className="mt-3 border-t border-slate-200 pt-2 dark:border-slate-800">
+            <legend className="sr-only">Theme</legend>
+            <p aria-hidden="true" className="mb-1 px-1 text-xs font-semibold">Theme</p>
+            {(Object.keys(COLOR_THEMES) as ColorTheme[]).map((id) => (
               <button
-                key={opt.id}
-                onClick={() => {
-                  setColorTheme(opt.id);
-                  setIsMenuOpen(false);
-                }}
-                className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium transition cursor-pointer ${
-                  colorTheme === opt.id
-                    ? "bg-indigo-50 font-bold text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-400"
-                    : "text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
-                }`}
+                key={id}
+                type="button"
+                aria-pressed={colorTheme === id}
+                onClick={() => setColorTheme(id)}
+                className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-xs font-medium hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-indigo-500 aria-pressed:bg-indigo-50 aria-pressed:font-semibold dark:hover:bg-slate-800 dark:aria-pressed:bg-indigo-400/12"
               >
-                <div className="flex items-center gap-2">
-                  <span className={`h-2.5 w-2.5 rounded-full ${opt.dot} shadow-xs`} />
-                  <span>{opt.label}</span>
-                </div>
-                {colorTheme === opt.id && <Check className="h-3 w-3 text-indigo-500" />}
+                <span
+                  aria-hidden="true"
+                  data-color-theme={id}
+                  className="theme-preview grid h-9 w-12 shrink-0 grid-cols-[1fr_1.3fr] items-center gap-1 px-1"
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="block">{COLOR_THEMES[id].name}</span>
+                  <span className="block text-[11px] font-normal text-slate-600 dark:text-slate-400">{COLOR_THEMES[id].description}</span>
+                </span>
+                {colorTheme === id && <Check aria-hidden="true" className="size-3.5 text-indigo-600 dark:text-indigo-300" />}
               </button>
             ))}
-          </div>
-        </div>
+          </fieldset>
+        </section>
       )}
     </div>
   );

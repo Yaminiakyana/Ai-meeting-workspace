@@ -2,7 +2,11 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-@theme {
+@theme inline {
+  --radius-lg: var(--control-radius);
+  --radius-xl: var(--control-radius);
+  --radius-2xl: var(--panel-radius);
+  --radius-3xl: var(--panel-radius);
   --color-indigo-50: var(--accent-50);
   --color-indigo-100: var(--accent-100);
   --color-indigo-200: var(--accent-200);
@@ -13,119 +17,170 @@
   --color-indigo-700: var(--accent-700);
   --color-indigo-800: var(--accent-800);
   --color-indigo-900: var(--accent-900);
+
+  --color-slate-50: var(--palette-paper);
+  --color-slate-100: color-mix(in oklab, var(--palette-ink) 7%, var(--palette-paper));
+  --color-slate-200: color-mix(in oklab, var(--palette-ink) 15%, var(--palette-paper));
+  --color-slate-300: color-mix(in oklab, var(--palette-ink) 25%, white);
+  --color-slate-400: color-mix(in oklab, var(--palette-ink) 40%, white);
+  --color-slate-500: color-mix(in oklab, var(--palette-ink) 57%, white);
+  --color-slate-600: color-mix(in oklab, var(--palette-ink) 69%, white);
+  --color-slate-700: color-mix(in oklab, var(--palette-ink) 80%, white);
+  --color-slate-800: var(--palette-border);
+  --color-slate-850: color-mix(in oklab, var(--palette-border), var(--palette-panel));
+  --color-slate-900: var(--palette-panel);
+  --color-slate-950: var(--palette-ink);
+}
+
+:root,
+[data-color-theme="studio"] {
+  --palette-paper: #f7f6f0;
+  --palette-ink: #171a22;
+  --palette-panel: #20242e;
+  --palette-border: #343948;
+  --accent-50: #eff2ff;
+  --accent-100: #e0e7ff;
+  --accent-200: #c7d4ff;
+  --accent-300: #a9baff;
+  --accent-400: #879fff;
+  --accent-500: #3254cf;
+  --accent-600: #2849c5;
+  --accent-700: #203ba4;
+  --accent-800: #1e3285;
+  --accent-900: #1b2965;
+  --display-font: "Helvetica Neue", Arial, sans-serif;
+  --display-weight: 700;
+  --display-tracking: -0.055em;
+  --control-radius: 0.5rem;
+  --panel-radius: 0.875rem;
+  --theme-texture: none;
+}
+
+[data-color-theme="midnight"] {
+  --palette-paper: #f1f0f9;
+  --palette-ink: #121321;
+  --palette-panel: #1f2037;
+  --palette-border: #373956;
+  --accent-50: #f3efff;
+  --accent-100: #eae0ff;
+  --accent-200: #dacaff;
+  --accent-300: #c6b1fd;
+  --accent-400: #aa91f4;
+  --accent-500: #6847b4;
+  --accent-600: #5b3ca5;
+  --accent-700: #4c328a;
+  --accent-800: #3d286f;
+  --accent-900: #2d2050;
+  --display-font: "Avenir Next", "Segoe UI", sans-serif;
+  --display-weight: 700;
+  --display-tracking: -0.05em;
+  --control-radius: 0.875rem;
+  --panel-radius: 1.5rem;
+  --theme-texture: radial-gradient(ellipse at 86% 0, color-mix(in oklab, var(--accent-400) 19%, transparent), transparent 56%);
+}
+
+[data-color-theme="editorial"] {
+  --palette-paper: #fbf2e6;
+  --palette-ink: #261b18;
+  --palette-panel: #352724;
+  --palette-border: #4c3934;
+  --accent-50: #fff1e9;
+  --accent-100: #fae1d2;
+  --accent-200: #f1c9b4;
+  --accent-300: #e6ae95;
+  --accent-400: #dc977f;
+  --accent-500: #a34d38;
+  --accent-600: #8f402e;
+  --accent-700: #743426;
+  --accent-800: #612d23;
+  --accent-900: #4e251e;
+  --display-font: Georgia, "Times New Roman", serif;
+  --display-weight: 400;
+  --display-tracking: -0.055em;
+  --control-radius: 0.25rem;
+  --panel-radius: 0.375rem;
+  --theme-texture: repeating-linear-gradient(0deg, transparent 0 30px, color-mix(in oklab, var(--accent-500) 8%, transparent) 31px 32px);
 }
 
 :root {
-  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    sans-serif;
-  color-scheme: light dark;
-
-  /* Default theme: Cyber Emerald (Modern AI) */
-  --accent-50: #ecfdf5;
-  --accent-100: #d1fae5;
-  --accent-200: #a7f3d0;
-  --accent-300: #6ee7b7;
-  --accent-400: #34d399;
-  --accent-500: #10b981;
-  --accent-600: #059669;
-  --accent-700: #047857;
-  --accent-800: #065f46;
-  --accent-900: #064e3b;
-}
-
-/* Violet Theme */
-html[data-color-theme="violet"] {
-  --accent-50: #f5f3ff;
-  --accent-100: #ede9fe;
-  --accent-200: #ddd6fe;
-  --accent-300: #c4b5fd;
-  --accent-400: #a78bfa;
-  --accent-500: #8b5cf6;
-  --accent-600: #7c3aed;
-  --accent-700: #6d28d9;
-  --accent-800: #5b21b6;
-  --accent-900: #4c1d95;
-}
-
-/* Ocean Teal / Cyan Theme */
-html[data-color-theme="ocean"] {
-  --accent-50: #f0fdfa;
-  --accent-100: #ccfbf1;
-  --accent-200: #99f6e4;
-  --accent-300: #5eead4;
-  --accent-400: #2dd4bf;
-  --accent-500: #14b8a6;
-  --accent-600: #0d9488;
-  --accent-700: #0f766e;
-  --accent-800: #115e59;
-  --accent-900: #134e4a;
-}
-
-/* Classic Indigo Theme */
-html[data-color-theme="indigo"] {
-  --accent-50: #eef2ff;
-  --accent-100: #e0e7ff;
-  --accent-200: #c7d2fe;
-  --accent-300: #a5b4fc;
-  --accent-400: #818cf8;
-  --accent-500: #6366f1;
-  --accent-600: #4f46e5;
-  --accent-700: #4338ca;
-  --accent-800: #3730a3;
-  --accent-900: #312e81;
-}
-
-/* Sunset Rose Theme */
-html[data-color-theme="rose"] {
-  --accent-50: #fff1f2;
-  --accent-100: #ffe4e6;
-  --accent-200: #fecdd3;
-  --accent-300: #fda4af;
-  --accent-400: #fb7185;
-  --accent-500: #f43f5e;
-  --accent-600: #e11d48;
-  --accent-700: #be123c;
-  --accent-800: #9f1239;
-  --accent-900: #881337;
-}
-
-html.dark {
-  color-scheme: dark;
-  background-color: #0b0f19;
-  color: #f8fafc;
-}
-
-/* Sleek, natural dark mode inputs and textareas */
-html.dark input:not([type="range"]):not([type="file"]):not([type="checkbox"]):not([type="radio"]),
-html.dark textarea,
-html.dark select {
-  color: #f8fafc !important;
-  background-color: #111827 !important;
-  border-color: #334155 !important;
-  caret-color: var(--accent-400, #34d399) !important;
-}
-
-html.dark input:not([type="range"]):not([type="file"]):not([type="checkbox"]):not([type="radio"]):focus,
-html.dark textarea:focus,
-html.dark select:focus {
-  border-color: var(--accent-500, #10b981) !important;
-  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2) !important;
-}
-
-html.dark input:not([type="range"]):not([type="file"]):not([type="checkbox"]):not([type="radio"])::placeholder,
-html.dark textarea::placeholder {
-  color: #64748b !important;
-}
-
-html:not(.dark) {
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color-scheme: light;
-  background-color: #f8fafc;
-  color: #0f172a;
+  background: var(--palette-paper);
+  color: var(--palette-ink);
+}
+
+:root.dark {
+  color-scheme: dark;
+  background: var(--palette-ink);
+  color: #f8fafc;
 }
 
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.app-ambient {
+  background-image: var(--theme-texture);
+}
+
+.workspace-display {
+  font-family: var(--display-font);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
+}
+
+.workspace-line {
+  border-color: color-mix(in oklab, var(--palette-ink) 15%, var(--palette-paper));
+}
+
+.dark .workspace-line {
+  border-color: var(--palette-border);
+}
+
+.meeting-preview {
+  background-color: var(--accent-100);
+  background-image: radial-gradient(color-mix(in oklab, var(--accent-700) 27%, transparent) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.dark .meeting-preview {
+  background-color: var(--accent-900);
+}
+
+.theme-preview {
+  background: var(--palette-paper);
+  border-radius: var(--control-radius);
+  border: 1px solid color-mix(in oklab, var(--palette-ink) 20%, var(--palette-paper));
+}
+
+.theme-preview::before {
+  content: "";
+  height: 78%;
+  border-radius: calc(var(--control-radius) / 2);
+  background: var(--palette-ink);
+}
+
+.theme-preview::after {
+  content: "";
+  height: 36%;
+  border-radius: calc(var(--control-radius) / 2);
+  background: var(--accent-500);
+}
+
+html.dark :is(input:not([type="range"], [type="file"], [type="checkbox"], [type="radio"]), textarea, select) {
+  color: #f8fafc !important;
+  background-color: var(--palette-ink) !important;
+  border-color: var(--palette-border) !important;
+  caret-color: var(--accent-400);
+}
+
+html.dark :is(input:not([type="range"], [type="file"], [type="checkbox"], [type="radio"]), textarea, select):focus {
+  border-color: var(--accent-400) !important;
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent-400) 24%, transparent) !important;
+}
+
+html.dark :is(input, textarea)::placeholder {
+  color: color-mix(in oklab, var(--palette-ink) 45%, white);
 }

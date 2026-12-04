@@ -124,7 +124,7 @@ Users can also query their entire meeting history with a **Conversational RAG Me
 
 ### 🛡️ 6. Multi-Tenant Security & Theme Customization
 * **Strict Per-User Data Isolation**: PostgreSQL foreign key isolation ensures users only see meetings they launched or attended.
-* **Modern Dynamic Color Themes**: Switch between Light, Dark, and Cyber Emerald AI palettes with persistent local storage.
+* **Modern Dynamic Color Themes**: Choose Studio, Midnight, or Editorial in light or dark mode. Preferences are saved in the browser.
 
 ---
 
@@ -384,7 +384,7 @@ Signup creates and signs in the user in one request. The sign-in page starts wak
 2. **Background Processing**: The Celery worker transcribes speech with Whisper, diarizes speakers with Pyannote, aligns segments, and extracts action items and vector chunks.
 3. **Playback & Sync**: Click **"Play"** on the recording bar. As audio advances, corresponding transcript cards highlight automatically. Click any timestamp to jump to that moment.
 4. **Conversational Assistant**: Open the **"Ask AI"** drawer and ask natural language questions (e.g., *"What did the team decide about deployment?"*). Click citation pills to jump directly to the relevant audio segment.
-5. **Theme Selection**: Toggle the Sun/Moon/Palette button in the header to switch between light, dark, and cyber emerald themes.
+5. **Theme Selection**: Open Appearance in the header to choose a mode and palette.
 
 ---
 

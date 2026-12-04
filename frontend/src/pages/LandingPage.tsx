@@ -2,81 +2,85 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowRight,
+  AudioLines,
   Bot,
   Brain,
   CheckCircle2,
   Database,
   FileAudio,
-  Flame,
   Loader2,
   Mail,
   Milestone,
   Play,
-  ShieldCheck,
   Sparkles,
   Users,
 } from "lucide-react";
 import { useAuthStore } from "../store/authStore";
+import { useWarmApi } from "../hooks/useWarmApi";
 import ThemeToggle from "../components/ThemeToggle";
+
+const waveform = [10, 16, 20, 12, 32, 18, 26, 37, 22, 12, 16, 30, 40, 22, 29, 13, 18, 34, 26, 18, 12, 30, 39, 22, 32, 14, 25, 34, 17, 12, 25, 16];
 
 export default function LandingPage() {
   const navigate = useNavigate();
   const continueAsGuest = useAuthStore((state) => state.continueAsGuest);
   const [guestLoading, setGuestLoading] = useState(false);
+  const [guestError, setGuestError] = useState(false);
+  useWarmApi();
 
   async function handleStartGuest() {
+    setGuestError(false);
     setGuestLoading(true);
     try {
       await continueAsGuest();
       navigate("/");
-    } catch (e) {
-      console.error("Guest session error", e);
+    } catch {
+      setGuestError(true);
     } finally {
       setGuestLoading(false);
     }
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 selection:bg-indigo-500 selection:text-white transition-colors duration-150">
+    <div className="app-ambient min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 selection:bg-indigo-600 selection:text-white transition-colors duration-150">
+      {guestError && (
+        <p role="alert" className="fixed inset-x-4 bottom-4 z-50 mx-auto w-fit rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900 shadow-lg dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">
+          Guest mode couldn’t connect. Please try again.
+        </p>
+      )}
+
       {/* Navbar */}
       <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/80 dark:border-slate-800/80 dark:bg-slate-900/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-600 to-indigo-400 text-white shadow-md shadow-indigo-500/20">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+            <div className="flex size-8 shrink-0 sm:size-10 items-center justify-center rounded-xl bg-indigo-600 text-white">
               <Sparkles className="h-5 w-5" />
             </div>
             <div>
-              <span className="text-base font-extrabold tracking-tight text-slate-900 dark:text-white">
+              <span className="text-[13px] leading-tight font-extrabold tracking-tight text-slate-900 sm:text-base dark:text-white">
                 AI Meeting Workspace
-              </span>
-              <span className="ml-2 hidden rounded-full bg-indigo-500/10 px-2 py-0.5 text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 sm:inline-block">
-                Intelligence Platform
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            {/* Dark/Light Mode Switcher */}
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
+            {/* Appearance */}
             <ThemeToggle />
 
             {/* Try Without Account Button */}
             <button
               onClick={handleStartGuest}
               disabled={guestLoading}
-              className="hidden rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2 text-xs font-semibold text-amber-700 dark:text-amber-300 transition hover:bg-amber-500/20 sm:inline-flex items-center gap-1.5 cursor-pointer"
+              className="hidden cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 sm:inline-flex dark:text-slate-200 dark:hover:bg-slate-800"
             >
-              {guestLoading ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <Flame className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
-              )}
+              {guestLoading && <Loader2 aria-hidden="true" className="size-3.5 animate-spin" />}
               Try Without Account
             </button>
 
             {/* Log In Button */}
             <button
               onClick={() => navigate("/login")}
-              className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 transition hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer"
+              className="rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold whitespace-nowrap text-slate-700 sm:px-4 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 transition hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer"
             >
               Sign In
             </button>
@@ -84,7 +88,7 @@ export default function LandingPage() {
             {/* Create Account Button */}
             <button
               onClick={() => navigate("/login?tab=register")}
-              className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-md shadow-indigo-600/30 transition hover:bg-indigo-500 cursor-pointer"
+              className="hidden min-[360px]:inline-flex rounded-xl bg-indigo-600 px-2.5 py-2 text-xs font-semibold whitespace-nowrap text-white sm:px-4 shadow-md shadow-indigo-600/30 transition hover:bg-indigo-500 cursor-pointer"
             >
               Create Account
             </button>
@@ -92,119 +96,90 @@ export default function LandingPage() {
         </div>
       </header>
 
-      {/* Hero Section */}
-      <section className="relative overflow-hidden px-6 pt-16 pb-20 sm:pt-24 sm:pb-32">
-        {/* Glow backdrop */}
-        <div className="pointer-events-none absolute -top-40 left-1/2 -z-10 h-[500px] w-[800px] -translate-x-1/2 rounded-full bg-gradient-to-tr from-indigo-500/20 to-purple-500/20 blur-3xl" />
-
-        <div className="mx-auto max-w-5xl text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-1 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
-            <Brain className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
-            Speech AI • Diarization • LLM Summaries • Vector RAG
-          </div>
-
-          <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-6xl sm:leading-tight">
-            Transform Recorded Meetings into{" "}
-            <span className="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 dark:from-indigo-400 dark:via-purple-300 dark:to-pink-400 bg-clip-text text-transparent">
-              Searchable Knowledge
-            </span>
-          </h1>
-
-          <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-slate-600 dark:text-slate-300 sm:text-lg">
-            Upload meeting audio or video, generate speech-to-text with speaker diarization,
-            extract action items and decisions, sync audio playback with transcripts,
-            and chat with your historical meetings using an AI Assistant.
-          </p>
-
-          {/* Dual Entry Choices */}
-          <div className="mx-auto mt-12 grid max-w-3xl gap-5 sm:grid-cols-2 text-left">
-            {/* Option 1: Guest Mode */}
-            <div className="relative flex flex-col justify-between rounded-3xl border border-amber-400/40 bg-gradient-to-b from-amber-500/10 to-white/70 dark:border-amber-400/30 dark:from-amber-400/5 dark:to-transparent p-6 backdrop-blur-sm shadow-xs transition hover:border-amber-500/60 dark:hover:border-amber-400/50 hover:shadow-lg hover:shadow-amber-500/5">
-              <div>
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
-                  <Flame className="h-4 w-4" />
-                  Option 1: Ephemeral Trial
-                </div>
-                <h3 className="mt-2 text-xl font-bold text-slate-900 dark:text-white">
-                  Try Without Creating Account
-                </h3>
-                <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                  Zero setup required. Try all features immediately.
-                </p>
-                <div className="mt-4 rounded-xl border border-amber-400/30 bg-amber-500/10 dark:border-amber-400/20 dark:bg-amber-400/10 p-3 text-[11px] text-amber-900 dark:text-amber-200">
-                  <strong className="block font-semibold">Privacy & Storage Notice:</strong>
-                  Data is temporary. Once you close this site, your guest session and data will vanish completely.
-                </div>
-              </div>
-
+      <section className="workspace-line border-b px-5 py-12 sm:px-8 sm:py-16 lg:py-24">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[1.04fr_1fr] lg:gap-14">
+          <div>
+            <h1 className="workspace-display text-[clamp(2.5rem,10vw,3rem)] leading-[1.02] text-slate-950 sm:text-6xl lg:text-[clamp(3.5rem,5.15vw,5.1rem)] dark:text-white">
+              Your meetings, <span className="block text-indigo-600 dark:text-indigo-300">made searchable.</span>
+            </h1>
+            <p className="mt-6 max-w-[43ch] text-base leading-7 text-slate-600 sm:text-lg dark:text-slate-300">
+              Host a live call or upload a recording. Get a transcript, capture decisions and action items, and ask questions across past meetings.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
               <button
+                type="button"
+                onClick={() => navigate("/login?tab=register")}
+                className="inline-flex min-h-12 cursor-pointer items-center gap-3 rounded-xl bg-indigo-600 px-5 text-sm font-semibold text-white transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+              >
+                Create Account <ArrowRight aria-hidden="true" className="size-4" />
+              </button>
+              <button
+                type="button"
                 onClick={handleStartGuest}
                 disabled={guestLoading}
-                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 px-4 py-3 text-xs font-bold text-slate-950 shadow-md shadow-amber-500/20 transition hover:from-amber-400 hover:to-amber-500 disabled:opacity-50 cursor-pointer"
+                className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-900 transition hover:border-indigo-400 disabled:opacity-50 dark:border-slate-800 dark:bg-slate-900 dark:text-white"
               >
-                {guestLoading ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Launching Guest Mode...
-                  </>
-                ) : (
-                  <>
-                    Explore as Guest (No Account)
-                    <ArrowRight className="h-4 w-4" />
-                  </>
-                )}
+                {guestLoading && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
+                {guestLoading ? "Starting Guest Mode…" : "Explore as Guest"}
               </button>
             </div>
+            <p className="mt-3 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+              Guest sessions are temporary. Create an account to save your work.
+            </p>
+          </div>
 
-            {/* Option 2: Permanent Account */}
-            <div className="relative flex flex-col justify-between rounded-3xl border border-indigo-200 bg-gradient-to-b from-indigo-50/70 to-white/70 dark:border-indigo-500/40 dark:from-indigo-500/10 dark:to-transparent p-6 backdrop-blur-sm shadow-xs transition hover:border-indigo-400 hover:shadow-lg hover:shadow-indigo-500/10">
-              <div>
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400">
-                  <ShieldCheck className="h-4 w-4" />
-                  Option 2: Permanent Workspace
+          <figure className="meeting-preview rounded-3xl p-3 sm:p-7 lg:p-9" aria-label="Example meeting brief">
+            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-indigo-900/12 dark:border-slate-800 dark:bg-slate-950">
+              <div className="workspace-line flex items-center gap-3 border-b px-4 py-4 sm:px-5">
+                <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-indigo-50 text-indigo-700 dark:bg-indigo-400/12 dark:text-indigo-300">
+                  <AudioLines aria-hidden="true" className="size-4" />
                 </div>
-                <h3 className="mt-2 text-xl font-bold text-slate-900 dark:text-white">
-                  Create Account / Sign In
-                </h3>
-                <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-                  Save all your meetings, recordings, transcripts, and AI insights permanently.
-                </p>
-                <div className="mt-4 rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-[11px] text-indigo-900 dark:border-indigo-500/20 dark:bg-indigo-500/10 dark:text-indigo-200">
-                  <strong className="block font-semibold">Permanent Database Storage:</strong>
-                  Your recordings, speaker maps, action items, and cross-meeting RAG index remain safely preserved.
+                <div>
+                  <p className="text-xs text-slate-600 dark:text-slate-400">Meeting brief</p>
+                  <p className="text-base font-semibold tracking-tight text-slate-950 dark:text-white">Design review</p>
                 </div>
               </div>
-
-              <div className="mt-6 flex flex-col gap-2">
-                <button
-                  onClick={() => navigate("/login?tab=register")}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-xs font-bold text-white shadow-md shadow-indigo-600/30 transition hover:bg-indigo-500 cursor-pointer"
-                >
-                  Create Permanent Account
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-                <button
-                  onClick={() => navigate("/login")}
-                  className="text-center text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
-                >
-                  Already have an account? Sign in
-                </button>
+              <div className="space-y-5 p-4 sm:p-5">
+                <div className="rounded-xl bg-slate-100 p-3 dark:bg-slate-900">
+                  <div className="flex h-10 items-center justify-between gap-0.5" aria-hidden="true">
+                    {waveform.map((height, index) => (
+                      <span
+                        key={index}
+                        className={`max-w-2 flex-1 rounded-full ${index < 18 ? "bg-indigo-500 dark:bg-indigo-400" : "bg-indigo-200 dark:bg-indigo-800"}`}
+                        style={{ height }}
+                      />
+                    ))}
+                  </div>
+                  <div className="mt-2 flex justify-between font-mono text-[10px] text-slate-600 dark:text-slate-400">
+                    <span>08:24</span><span>16:08</span>
+                  </div>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:gap-5">
+                  <div className="text-sm">
+                    <p className="font-semibold text-slate-950 dark:text-white">Decision</p>
+                    <p className="mt-1 leading-relaxed text-slate-600 dark:text-slate-300">Ship the shorter onboarding flow in the next release.</p>
+                  </div>
+                  <div className="workspace-line border-t pt-3 sm:max-w-36 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
+                    <p className="text-sm font-semibold text-slate-950 dark:text-white">Action item</p>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">Update the prototype for Friday’s review.</p>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
+            <figcaption className="mt-3 text-right text-[11px] font-semibold text-indigo-900 dark:text-indigo-200">
+              Example meeting brief
+            </figcaption>
+          </figure>
         </div>
       </section>
 
       {/* Architecture & Pipeline Showcase */}
-      <section className="border-y border-slate-200 bg-slate-100/70 dark:border-slate-800 dark:bg-slate-950/60 px-6 py-20">
+      <section className="workspace-line border-b bg-white px-6 py-16 dark:bg-slate-900">
         <div className="mx-auto max-w-6xl">
           <div className="text-center">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-              Core Technical Architecture
+            <h2 className="workspace-display text-4xl text-slate-900 dark:text-white">
+              From audio to answers
             </h2>
-            <p className="mt-2 text-3xl font-extrabold text-slate-900 dark:text-white">
-              End-to-End Meeting Intelligence Pipeline
-            </p>
             <p className="mx-auto mt-3 max-w-2xl text-xs text-slate-600 dark:text-slate-400">
               From raw audio ingestion to vector embeddings and conversational retrieval.
             </p>
@@ -269,7 +244,7 @@ export default function LandingPage() {
             <h2 className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
               Product Capabilities
             </h2>
-            <p className="mt-2 text-3xl font-extrabold text-slate-900 dark:text-white">
+            <p className="workspace-display mt-2 text-4xl text-slate-900 dark:text-white">
               Everything Needed for Modern Meeting Intelligence
             </p>
           </div>
