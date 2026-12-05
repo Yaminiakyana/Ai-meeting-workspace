@@ -88,30 +88,6 @@ export default function Meetings() {
     }
   }
 
-  async function handleLaunchInstantMeeting() {
-    try {
-      setCreating(true);
-      setError("");
-      const now = new Date();
-      const formatted = now.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        hour: "numeric",
-        minute: "2-digit",
-      });
-      const newMeeting = await createMeeting({
-        title: `Live Meeting - ${formatted}`,
-        description: "Live session with camera, mic, real-time transcription, and live recording.",
-        meeting_date: now.toISOString(),
-      });
-      navigate(`/meetings/${newMeeting.id}/room`);
-    } catch {
-      setError("Unable to launch instant meeting.");
-    } finally {
-      setCreating(false);
-    }
-  }
-
   async function handleDelete(meetingId: number) {
     const confirmed = window.confirm(
       "Are you sure you want to delete this meeting?",
@@ -191,7 +167,7 @@ export default function Meetings() {
 
             <div className="flex items-center gap-2">
               <button
-                onClick={handleLaunchInstantMeeting}
+                onClick={() => navigate("/meetings/new/room")}
                 disabled={creating}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
                 title="Launch a live Google Meet-style call"

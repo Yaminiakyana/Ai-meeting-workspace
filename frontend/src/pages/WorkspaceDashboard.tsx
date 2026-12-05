@@ -14,7 +14,7 @@ import {
   Video,
 } from "lucide-react";
 
-import { createMeeting, getMeetings, type Meeting } from "../api/meetings";
+import { getMeetings, type Meeting } from "../api/meetings";
 import { apiClient } from "../api/client";
 import { useAuthStore } from "../store/authStore";
 import { MeetingAssistantDrawer } from "../components/meetings/MeetingAssistantDrawer";
@@ -50,25 +50,8 @@ export default function WorkspaceDashboard() {
     navigate("/");
   }
 
-  async function handleLaunchInstantMeeting() {
-    try {
-      const now = new Date();
-      const formatted = now.toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        hour: "numeric",
-        minute: "2-digit",
-      });
-      const newMeeting = await createMeeting({
-        title: `Live Meeting - ${formatted}`,
-        description: "Live session with camera, mic, real-time transcription, and live recording.",
-        meeting_date: now.toISOString(),
-      });
-      navigate(`/meetings/${newMeeting.id}/room`);
-    } catch (err) {
-      console.error("Failed to launch instant meeting:", err);
-      navigate("/meetings");
-    }
+  function openNewLiveMeeting() {
+    navigate("/meetings/new/room", { state: { returnTo: "/" } });
   }
 
   return (
@@ -131,7 +114,7 @@ export default function WorkspaceDashboard() {
 
             {/* Launch Instant Meet button */}
             <button
-              onClick={handleLaunchInstantMeeting}
+              onClick={openNewLiveMeeting}
               className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-emerald-700 cursor-pointer"
               title="Launch a live Google Meet-style room"
             >
@@ -185,21 +168,22 @@ export default function WorkspaceDashboard() {
 
         {/* Action Cards */}
         <section className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          <div
-            onClick={handleLaunchInstantMeeting}
-            className="group cursor-pointer rounded-2xl border border-indigo-600 bg-indigo-600 p-6 text-white transition hover:border-indigo-800 hover:bg-indigo-700"
+          <button
+            type="button"
+            onClick={openNewLiveMeeting}
+            className="group cursor-pointer text-left rounded-2xl border border-indigo-600 bg-indigo-600 p-6 text-white transition hover:border-indigo-800 hover:bg-indigo-700"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 text-white">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 text-white">
               <Video className="h-5 w-5" />
-            </div>
-            <h3 className="mt-4 text-base font-semibold text-white">Live Meeting Room</h3>
-            <p className="mt-1 text-sm leading-relaxed text-white/90">
+            </span>
+            <span className="mt-4 block text-base font-semibold text-white">Live Meeting Room</span>
+            <span className="mt-1 block text-sm leading-relaxed text-white/90">
               Host a call with live captions, recording, and AI summaries.
-            </p>
-            <div className="mt-4 flex items-center gap-1 text-xs font-semibold text-white">
+            </span>
+            <span className="mt-4 flex items-center gap-1 text-xs font-semibold text-white">
               Launch Room <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" />
-            </div>
-          </div>
+            </span>
+          </button>
 
           <div
             onClick={() => navigate("/meetings")}

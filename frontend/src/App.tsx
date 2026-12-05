@@ -8,6 +8,7 @@ import Meetings from "./pages/Meetings";
 import MeetingDetails from "./pages/MeetingDetails";
 import ActionItemsPage from "./pages/ActionItems";
 import LiveMeetingRoom from "./pages/LiveMeetingRoom";
+import NewLiveMeeting from "./pages/NewLiveMeeting";
 
 function isTokenExpired(token: string): boolean {
   try {
@@ -70,6 +71,18 @@ export default function App() {
               <MeetingDetails />
             </ProtectedRoute>
           }
+        />
+        <Route
+          path="/meetings/new/room"
+          element={
+            <ProtectedRoute>
+              <NewLiveMeeting />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/room/new"
+          element={<Navigate to="/meetings/new/room" replace />}
         />
         <Route
           path="/meetings/:meetingId/room"

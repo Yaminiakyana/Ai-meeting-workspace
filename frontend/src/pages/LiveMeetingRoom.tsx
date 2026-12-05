@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FC } from "react";
+import { useCallback, useEffect, useRef, useState, type FC } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   AlertCircle,
@@ -26,7 +26,6 @@ import {
 } from "lucide-react";
 
 import {
-  createMeeting,
   generateMeetingSummary,
   getLiveInsights,
   joinMeeting,
@@ -241,10 +240,7 @@ export default function LiveMeetingRoom() {
   const [error, setError] = useState<string | null>(null);
 
   // Determine if current user is the host / meeting creator
-  const isHost = useMemo(() => {
-    if (!meeting) return meetingId === "new" || !meetingId;
-    return meeting.owner_id === user?.id;
-  }, [meeting, user?.id, meetingId]);
+  const isHost = meeting !== null && meeting.owner_id === user?.id;
 
   const isHostRef = useRef<boolean>(isHost);
   useEffect(() => {
@@ -644,41 +640,17 @@ export default function LiveMeetingRoom() {
         setError(null);
         meetingStartEpochMsRef.current = Date.now();
 
-        // If meetingId is "new" or undefined, create a brand-new live meeting
-        if (!meetingId || meetingId === "new") {
-          const now = new Date();
-          const formatted = now.toLocaleDateString("en-US", {
-            month: "short",
-            day: "numeric",
-            hour: "numeric",
-            minute: "2-digit",
-          });
-          const created = await createMeeting({
-            title: `Live Meeting - ${formatted}`,
-            description: "Live session with camera, microphone, screen share, and automated intelligence.",
-            meeting_date: now.toISOString(),
-          });
-
-          if (active) {
-            setMeeting(created);
-            setTitleDraft(created.title);
-            const safeStart = parseServerDateSafe(created.created_at);
-            meetingStartEpochMsRef.current = safeStart || Date.now();
-            window.history.replaceState(null, "", `/meetings/${created.id}/room`);
-          }
-        } else {
-          const numericId = Number(meetingId);
-          if (isNaN(numericId)) {
-            throw new Error("Invalid meeting ID");
-          }
-          const existing = await joinMeeting(numericId);
-          if (active) {
-            setMeeting(existing);
-            setTitleDraft(existing.title);
-            const safeStart = parseServerDateSafe(existing.created_at);
-            if (safeStart) {
-              meetingStartEpochMsRef.current = safeStart;
-            }
+        const numericId = Number(meetingId);
+        if (!Number.isSafeInteger(numericId) || numericId <= 0) {
+          throw new Error("Invalid meeting ID");
+        }
+        const existing = await joinMeeting(numericId);
+        if (active) {
+          setMeeting(existing);
+          setTitleDraft(existing.title);
+          const safeStart = parseServerDateSafe(existing.created_at);
+          if (safeStart) {
+            meetingStartEpochMsRef.current = safeStart;
           }
         }
       } catch (err: any) {
@@ -1847,7 +1819,10 @@ export default function LiveMeetingRoom() {
         const rawMime = finalBlob.type || "video/webm";
         const cleanMime = rawMime.split(";")[0].trim().toLowerCase() || "video/webm";
         const ext = cleanMime.includes("mp4") ? "mp4" : "webm";
-        const fileName = `meeting_${targetId}_recording_${Date.now()}.${ext}`;
+        const title = (meeting?.title || "Meeting recording").replace(/[<>:"/\\|?*]/g, "-");
+        const recordingName = Array.from(title).slice(0, 120).join("").trim();
+        const timestamp = new Date().toISOString().slice(0, 19).replace("T", " ").replaceAll(":", "-");
+        const fileName = `${recordingName} - ${timestamp}.${ext}`;
         const recordingFile = new File([finalBlob], fileName, { type: cleanMime });
 
         setSaveProgressMessage(`Uploading whole meeting recording (${(recordingFile.size / (1024 * 1024)).toFixed(1)} MB)...`);
@@ -2018,17 +1993,17 @@ export default function LiveMeetingRoom() {
 
       {/* Top Header Bar */}
       <header className="relative z-40 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 text-slate-900 sm:px-5 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100">
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           <button
             onClick={() => navigate("/meetings")}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-600 transition hover:bg-slate-100 hover:text-slate-950 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white cursor-pointer"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-600 transition hover:bg-slate-100 hover:text-slate-950 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white cursor-pointer"
             title="Back to Meetings"
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
 
           {/* Editable Meeting Title */}
-          <div>
+          <div className="min-w-0">
             {isEditingTitle ? (
               <div className="flex items-center gap-2">
                 <input
@@ -2048,7 +2023,7 @@ export default function LiveMeetingRoom() {
               </div>
             ) : (
               <div className="flex items-center gap-1.5 group">
-                <h1 className="text-sm font-bold sm:text-base leading-none">
+                <h1 className="truncate text-sm font-bold leading-tight sm:text-base" title={meeting?.title}>
                   {meeting?.title || "Live Meeting Room"}
                 </h1>
                 {meeting && (
@@ -2096,7 +2071,7 @@ export default function LiveMeetingRoom() {
         )}
 
         {/* Right Side: Invite Link & Drawer Toggle */}
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <button
             onClick={copyMeetingLink}
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer"
